@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAVYA_SARAIYA // 2027 Blueprint</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: rgba(20, 24, 33, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --accent: #e6c27a;
+      --glow: rgba(230, 194, 122, 0.24);
+      --mx: 50vw;
+      --my: 30vh;
+    }
+    body[data-theme="cyan"] {
+      --bg: #06101a;
+      --surface: rgba(11, 27, 43, 0.88);
+      --accent: #58a6ff;
+      --glow: rgba(88, 166, 255, 0.26);
+    }
+    body[data-theme="sunrise"] {
+      --bg: #160c12;
+      --surface: rgba(34, 18, 28, 0.88);
+      --accent: #ff9a62;
+      --glow: rgba(255, 154, 98, 0.26);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background:
+        radial-gradient(600px circle at var(--mx) var(--my), var(--glow), transparent 60%),
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, 42px 42px, 42px 42px, auto;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .navbar, .container, .footer { position: relative; z-index: 2; }
+
+    /* Real split stage curtains */
+    .stage-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .stage-curtain.open {
+      pointer-events: none;
+    }
+    .curtain-panel {
+      width: 50%;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #080a0f 0px,
+          #141824 22px,
+          #0b0d14 44px,
+          #191e2d 66px,
+          #080a0f 88px
+        );
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      transition: transform 1.25s cubic-bezier(0.77, 0, 0.175, 1);
+      will-change: transform;
+    }
+    .curtain-left {
+      border-right: 2px solid var(--accent);
+      transform: translateX(0);
+    }
+    .curtain-right {
+      border-left: 2px solid var(--accent);
+      transform: translateX(0);
+    }
+    .stage-curtain.open .curtain-left {
+      transform: translateX(-100%);
+    }
+    .stage-curtain.open .curtain-right {
+      transform: translateX(100%);
+    }
+
+    .navbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 18, 0.82); backdrop-filter: blur(12px);
+    }
+    .brand { font-weight: 700; letter-spacing: 0.06em; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.85rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--accent); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 48px 20px 72px; display: grid; gap: 56px; }
+    .section { display: grid; gap: 20px; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover { border-color: var(--accent); }
+
+    .hero { text-align: center; padding: 40px 24px; }
+    .eyebrow { color: var(--accent); font-size: 0.78rem; letter-spacing: 0.14em; }
+    h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); margin: 14px 0 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; }
+
+    .countdown { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+    .time-box { min-width: 96px; padding: 16px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); }
+    .time-box span { display: block; font-size: 2.1rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .time-box small { color: var(--muted); font-size: 0.72rem; }
+
+    .progress-wrap { max-width: 540px; margin: 0 auto 24px; display: grid; gap: 6px; text-align: left; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); }
+    .progress-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .progress-track span { display: block; height: 100%; width: 0%; background: var(--accent); }
+
+    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      cursor: pointer; font-family: inherit; font-size: 0.85rem; text-decoration: none;
+      padding: 11px 18px; border-radius: 9px; border: 1px solid var(--accent);
+      background: var(--accent); color: #0b0d12; font-weight: 700;
+    }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .status { min-height: 22px; margin-top: 14px; color: var(--accent); font-size: 0.9rem; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .chapter { text-align: left; cursor: pointer; display: grid; gap: 8px; color: var(--text); }
+    .festive-emoji {
+      display: inline-block;
+      font-size: 2rem;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+    .chapter:hover .festive-emoji {
+      transform: translateY(-4px) scale(1.12) rotate(-4deg);
+    }
+    .chapter p { color: var(--muted); font-size: 0.85rem; }
+    .note-banner { padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 8px; font-size: 0.9rem; }
+
+    .pass-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: center; }
+    .form-grid { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.4);
+      color: var(--text); font-family: inherit;
+    }
+    .quest-box { padding: 14px; border-radius: 12px; border: 1px dashed var(--border); display: grid; gap: 10px; }
+    .quest-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .ticket-wrap { perspective: 900px; }
+    .ticket {
+      border-radius: 18px; padding: 24px; min-height: 260px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02)), var(--surface);
+      border: 1px solid var(--accent); box-shadow: 0 20px 50px var(--glow);
+      transition: transform 0.15s ease;
+    }
+    .ticket-top, .ticket-foot { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--accent); }
+    .ticket-main small { color: var(--muted); font-size: 0.72rem; }
+    .ticket-main h3 { font-size: 1.65rem; margin: 4px 0 8px; }
+
+    .wish-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      cursor: pointer; font-family: inherit; font-size: 0.78rem;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+    }
+    .chip.active, .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .wish-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .wish-card { display: grid; gap: 10px; }
+    .wish-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--accent); }
+    .spark-btn {
+      justify-self: start; cursor: pointer; font-family: inherit; font-size: 0.8rem;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--text);
+    }
+
+    .footer { text-align: center; padding: 28px 20px 44px; border-top: 1px solid var(--border); font-size: 0.85rem; display: grid; gap: 10px; }
+    .footer-actions { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); }
+    code { color: var(--accent); }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 1000;
+      padding: 12px 16px; border-radius: 10px; background: var(--surface);
+      border: 1px solid var(--accent); display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .grid-4, .wish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pass-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .wish-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body data-theme="gold">
+  <div class="stage-curtain" id="stageCurtain" aria-hidden="true">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="navbar">
+    <div class="brand">KAVYA_SARAIYA <span>// 2027</span></div>
+    <nav class="nav-links">
+      <a href="#hero">Countdown</a>
+      <a href="#chapters">Rituals</a>
+      <a href="#pass">Boarding Pass</a>
+      <a href="#wishes">Wishes</a>
+    </nav>
+    <div class="controls">
+      <button class="btn btn-outline" id="themeBtn" type="button">Theme: Gold</button>
+      <button class="btn btn-outline" id="soundBtn" type="button">Sound: OFF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card" id="hero">
+      <p class="eyebrow">TEKSTRA CODING CLUB · SAC IITRAM</p>
+      <h1>Welcome to 2027</h1>
+      <p class="subtitle">An interactive digital launchpad crafted by <strong>KAVYA_SARAIYA</strong>.</p>
+
+      <div class="countdown">
+        <div class="time-box"><span id="days">00</span><small>DAYS</small></div>
+        <div class="time-box"><span id="hours">00</span><small>HOURS</small></div>
+        <div class="time-box"><span id="mins">00</span><small>MINS</small></div>
+        <div class="time-box"><span id="secs">00</span><small>SECS</small></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span>2026 CYCLE PROGRESS</span>
+          <span id="yearPct">0.0%</span>
+        </div>
+        <div class="progress-track"><span id="yearBar"></span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="fireBtn" type="button">Launch Fireworks (F)</button>
+        <button class="btn btn-outline" id="testFinaleBtn" type="button">Test 00:00</button>
+        <a class="btn btn-outline" href="#pass">Boarding Pass</a>
+      </div>
+      <p id="statusMsg" class="status"></p>
+    </section>
+
+    <section class="section" id="chapters">
+      <div class="section-head">
+        <h2>Festive 2027 Rituals</h2>
+        <p>Tap a card for a New Year spark &amp; blessing.</p>
+      </div>
+      <div class="grid-4">
+        <button class="card chapter festive-card" type="button" data-burst="75" data-note="Cheers to 2027 — may every late-night build compile on the first try.">
+          <span class="festive-emoji" aria-hidden="true">🥂</span>
+          <h3>Midnight Toast</h3>
+          <p>Raise a glass &amp; pop gold sparks.</p>
+        </button>
+        <button class="card chapter festive-card" type="button" data-burst="65" data-note="May old worries drift away and clear, bold ideas take their place.">
+          <span class="festive-emoji" aria-hidden="true">🏮</span>
+          <h3>Sky Lanterns</h3>
+          <p>Send a warm wish into the dark.</p>
+        </button>
+        <button class="card chapter festive-card" type="button" data-burst="95" data-note="3... 2... 1... Here’s to bigger stages and braver demos.">
+          <span class="festive-emoji" aria-hidden="true">🎆</span>
+          <h3>Finale Volley</h3>
+          <p>Extra-bright sky bursts on tap.</p>
+        </button>
+        <button class="card chapter festive-card" type="button" data-burst="55" data-note="Blank canvas unlocked: 365 days, zero excuses, all momentum.">
+          <span class="festive-emoji" aria-hidden="true">✨</span>
+          <h3>Fresh Slate</h3>
+          <p>Start 2027 with clean energy.</p>
+        </button>
+      </div>
+      <p class="note-banner" id="chapterNote">Tap any ritual card above to light up 2027.</p>
+    </section>
+
+    <section class="section" id="pass">
+      <div class="section-head">
+        <h2>2027 Boarding Pass &amp; Side Quest</h2>
+        <p>Customize your pass, tilt it in 3D, and export a PNG.</p>
+      </div>
+      <div class="pass-layout">
+        <form class="card form-grid" onsubmit="return false;">
+          <label>Passenger Name <input id="passName" type="text" maxlength="28" value="KAVYA_SARAIYA" /></label>
+          <label>2027 Vibe
+            <select id="passVibe">
+              <option value="BUILDER">Builder</option>
+              <option value="CREATOR">Creator</option>
+              <option value="SCHOLAR">Scholar</option>
+              <option value="EXPLORER">Explorer</option>
+            </select>
+          </label>
+          <label>Primary Resolution <input id="passGoal" type="text" maxlength="64" value="Ship original projects every month." /></label>
+          <div class="quest-box">
+            <div><small>SIDE QUEST GENERATOR</small><p id="questText">Press spin for a 2027 challenge.</p></div>
+            <div class="quest-actions">
+              <button class="btn btn-outline" id="spinQuest" type="button">Spin Quest</button>
+              <button class="btn btn-outline" id="applyQuest" type="button">Use in Pass</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="downloadPass" type="button">Download PNG</button>
+            <button class="btn btn-outline" id="copyPassBtn" type="button">Copy Summary</button>
+            <button class="btn btn-outline" id="pinWishBtn" type="button">Pin to Wall</button>
+          </div>
+        </form>
+
+        <div class="ticket-wrap">
+          <div class="ticket" id="ticket">
+            <div class="ticket-top"><span>IITRAM · 2027</span><span id="ticketVibe">BUILDER</span></div>
+            <div class="ticket-main"><small>PASSENGER</small><h3 id="ticketName">KAVYA_SARAIYA</h3><p id="ticketGoal">Ship original projects every month.</p></div>
+            <div class="ticket-foot"><span>GATE 01 · IST</span><span id="ticketCode">NY27-KS</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="wishes">
+      <div class="section-head">
+        <h2>Wishes Wall</h2>
+        <div class="wish-toolbar">
+          <div class="chips" id="filterChips">
+            <button class="chip active" data-filter="ALL" type="button">All</button>
+            <button class="chip" data-filter="BUILDER" type="button">Builder</button>
+            <button class="chip" data-filter="CREATOR" type="button">Creator</button>
+            <button class="chip" data-filter="SCHOLAR" type="button">Scholar</button>
+            <button class="chip" data-filter="EXPLORER" type="button">Explorer</button>
+          </div>
+          <button class="chip" id="resetWishesBtn" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="wish-grid" id="wishGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Submission: <strong>KAVYA_SARAIYA</strong> · Shortcuts: <code>F</code> Fireworks, <code>T</code> Theme, type <code>2027</code> for secret burst.</p>
+    <div class="footer-actions">
+      <button class="chip" id="replayCurtainBtn" type="button">Replay Intro</button>
+      <span class="muted">Single-file static build · Zero backend cold-starts.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const stageCurtain = document.getElementById('stageCurtain');
+      let curtainTimer = null;
+
+      function openCurtain() {
+        clearTimeout(curtainTimer);
+        stageCurtain.classList.add('open');
+      }
+
+      function playCurtain() {
+        clearTimeout(curtainTimer);
+        stageCurtain.classList.remove('open');
+        requestAnimationFrame(() => {
+          curtainTimer = setTimeout(openCurtain, 350);
+        });
+      }
+
+      stageCurtain.addEventListener('click', openCurtain);
+      document.getElementById('replayCurtainBtn').addEventListener('click', playCurtain);
+      window.addEventListener('load', () => {
+        curtainTimer = setTimeout(openCurtain, 350);
+      });
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      let soundOn = false;
+      function beep(freq = 540, dur = 0.08) {
+        if (!soundOn) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          const ac = new AC(), osc = ac.createOscillator(), g = ac.createGain();
+          osc.frequency.value = freq; g.gain.value = 0.045;
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + dur);
+        } catch (_) {}
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+        document.documentElement.style.setProperty('--my', e.clientY + 'px');
+      }, { passive: true });
+
+      const canvas = document.getElementById('fx');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+
+      function burst(count = 55) {
+        const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#e6c27a';
+        const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const cy = Math.random() * canvas.height * 0.45 + 60;
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= 130) particles.shift();
+          const a = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+          const sp = 1.4 + Math.random() * 4.4;
+          particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: accent });
+        }
+        beep(540, 0.07);
+      }
+
+      (function loop() {
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles = particles.filter((p) => p.life > 0.03);
+          for (const p of particles) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life *= 0.955;
+            ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, 3, 3);
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(loop);
+      })();
+
+      const start2026 = new Date('2026-01-01T00:00:00+05:30').getTime();
+      const targetIST = new Date('2027-01-01T00:00:00+05:30').getTime();
+      let simTarget = null;
+      setInterval(() => {
+        const now = Date.now();
+        const pct = Math.max(0, Math.min(100, ((now - start2026) / (targetIST - start2026)) * 100));
+        document.getElementById('yearBar').style.width = pct.toFixed(1) + '%';
+        document.getElementById('yearPct').textContent = pct.toFixed(1) + '%';
+        const diff = Math.max(0, (simTarget ?? targetIST) - now);
+        document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        document.getElementById('hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+        document.getElementById('mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        document.getElementById('secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        if (simTarget && diff === 0) {
+          simTarget = null;
+          document.getElementById('statusMsg').textContent = 'HAPPY NEW YEAR 2027 — KAVYA_SARAIYA EDITION';
+          burst(90); burst(90);
+        }
+      }, 250);
+
+      const themes = ['gold', 'cyan', 'sunrise'];
+      let themeIdx = 0;
+      const themeBtn = document.getElementById('themeBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      document.getElementById('fireBtn').onclick = () => burst(60);
+      document.getElementById('testFinaleBtn').onclick = () => {
+        simTarget = Date.now() + 5000;
+        document.getElementById('statusMsg').textContent = 'Simulating final 5 seconds...';
+      };
+      themeBtn.onclick = () => {
+        themeIdx = (themeIdx + 1) % themes.length;
+        document.body.dataset.theme = themes[themeIdx];
+        themeBtn.textContent = 'Theme: ' + themes[themeIdx][0].toUpperCase() + themes[themeIdx].slice(1);
+      };
+      soundBtn.onclick = () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = 'Sound: ' + (soundOn ? 'ON' : 'OFF');
+        if (soundOn) beep(720, 0.12);
+      };
+
+      let keyBuffer = '';
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+        const k = e.key.toLowerCase();
+        if (k === 'f') burst(60);
+        if (k === 't') themeBtn.click();
+        keyBuffer = (keyBuffer + k).slice(-4);
+        if (keyBuffer === '2027') { toast('Secret unlocked: Early to 2027!'); burst(90); keyBuffer = ''; }
+      });
+
+      document.querySelectorAll('.chapter').forEach((btn) => {
+        btn.onclick = () => {
+          document.getElementById('chapterNote').textContent = btn.dataset.note;
+          burst(Number(btn.dataset.burst) || 55);
+          beep(620, 0.06);
+        };
+      });
+
+      const passName = document.getElementById('passName');
+      const passVibe = document.getElementById('passVibe');
+      const passGoal = document.getElementById('passGoal');
+      const ticket = document.getElementById('ticket');
+      function syncTicket() {
+        const name = (passName.value || 'KAVYA_SARAIYA').trim();
+        document.getElementById('ticketName').textContent = name;
+        document.getElementById('ticketVibe').textContent = passVibe.value;
+        document.getElementById('ticketGoal').textContent = (passGoal.value || 'Build something memorable.').trim();
+        const initials = name.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 3).toUpperCase() || 'KS';
+        document.getElementById('ticketCode').textContent = 'NY27-' + initials;
+      }
+      [passName, passVibe, passGoal].forEach((el) => el.addEventListener('input', syncTicket));
+      syncTicket();
+
+      if (window.matchMedia('(hover: hover)').matches) {
+        ticket.addEventListener('mousemove', (e) => {
+          const r = ticket.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
+          ticket.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+        });
+        ticket.addEventListener('mouseleave', () => { ticket.style.transform = ''; });
+      }
+
+      const quests = [
+        'Ship 1 side project every month in 2027.',
+        'Read 12 non-fiction or engineering papers.',
+        'Contribute 24 meaningful PRs or commits.',
+        'Master one new system design pattern.',
+        'Disconnect every Sunday evening for reset.'
+      ];
+      let currentQuest = quests[0];
+      document.getElementById('spinQuest').onclick = () => {
+        currentQuest = quests[Math.floor(Math.random() * quests.length)];
+        document.getElementById('questText').textContent = currentQuest;
+      };
+      document.getElementById('applyQuest').onclick = () => { passGoal.value = currentQuest; syncTicket(); toast('Quest applied'); };
+
+      document.getElementById('copyPassBtn').onclick = async () => {
+        const msg = `2027 Boarding Pass — ${document.getElementById('ticketName').textContent} (${passVibe.value}): ${document.getElementById('ticketGoal').textContent}`;
+        try { await navigator.clipboard.writeText(msg); toast('Pass summary copied'); } catch (_) {}
+      };
+
+      document.getElementById('downloadPass').onclick = () => {
+        const c = document.createElement('canvas'); c.width = 960; c.height = 540;
+        const g = c.getContext('2d');
+        const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#e6c27a';
+        g.fillStyle = '#0d1017'; g.fillRect(0, 0, c.width, c.height);
+        g.strokeStyle = accent; g.lineWidth = 4; g.strokeRect(24, 24, c.width - 48, c.height - 48);
+        g.fillStyle = accent; g.font = '600 24px monospace';
+        g.fillText(`IITRAM · 2027 // ${passVibe.value}`, 64, 92);
+        g.fillStyle = '#f4f4f5'; g.font = '700 54px Georgia, serif';
+        g.fillText(document.getElementById('ticketName').textContent, 64, 210);
+        g.fillStyle = '#d1d5db'; g.font = '400 28px monospace';
+        g.fillText(document.getElementById('ticketGoal').textContent.slice(0, 56), 64, 300);
+        g.fillStyle = accent; g.font = '600 22px monospace';
+        g.fillText(`SUBMISSION: KAVYA_SARAIYA · ${document.getElementById('ticketCode').textContent}`, 64, 468);
+        const a = document.createElement('a');
+        a.download = 'KAVYA_SARAIYA-2027-pass.png';
+        a.href = c.toDataURL('image/png');
+        a.click();
+        toast('Downloaded KAVYA_SARAIYA-2027-pass.png');
+      };
+
+      const defaultWishes = [
+        { id: 1, name: 'KAVYA_SARAIYA', vibe: 'BUILDER', text: 'Turn midnight sketches into shipped tools.', sparks: 12 },
+        { id: 2, name: 'Tekstra Peer', vibe: 'SCHOLAR', text: 'Understand the math behind every framework.', sparks: 7 },
+        { id: 3, name: 'IITRAM Crew', vibe: 'CREATOR', text: 'Make 2027 loud with original work.', sparks: 9 }
+      ];
+      const KEY = 'kavya_saraiya_2027_wishes_v1';
+      let wishes = defaultWishes.map((x) => Object.assign({}, x));
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) wishes = saved;
+      } catch (_) {}
+      let filter = 'ALL';
+      function saveWishes() { try { localStorage.setItem(KEY, JSON.stringify(wishes)); } catch (_) {} }
+      function renderWishes() {
+        const grid = document.getElementById('wishGrid');
+        const list = filter === 'ALL' ? wishes : wishes.filter((w) => w.vibe === filter);
+        grid.innerHTML = list.map((w) => `
+          <article class="card wish-card">
+            <div class="wish-meta"><strong>${w.name}</strong><span>${w.vibe}</span></div>
+            <p>${w.text}</p>
+            <button class="spark-btn" type="button" data-id="${w.id}">Spark (${w.sparks})</button>
+          </article>
+        `).join('');
+        grid.querySelectorAll('.spark-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const item = wishes.find((x) => x.id === Number(btn.dataset.id));
+            if (!item) return;
+            item.sparks += 1; saveWishes(); renderWishes();
+          };
+        });
+      }
+      document.getElementById('pinWishBtn').onclick = () => {
+        wishes.unshift({ id: Date.now(), name: (passName.value || 'KAVYA_SARAIYA').trim(), vibe: passVibe.value, text: (passGoal.value || 'Ready for 2027.').trim(), sparks: 1 });
+        saveWishes(); renderWishes(); toast('Pinned to Wishes Wall');
+      };
+      document.getElementById('resetWishesBtn').onclick = () => {
+        wishes = defaultWishes.map((x) => Object.assign({}, x));
+        saveWishes(); renderWishes(); toast('Wishes Wall reset');
+      };
+      document.querySelectorAll('#filterChips .chip').forEach((chip) => {
+        chip.onclick = () => {
+          document.querySelectorAll('#filterChips .chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          filter = chip.dataset.filter;
+          renderWishes();
+        };
+      });
+      renderWishes();
+    })();
+  </script>
+</body>
+</html>
